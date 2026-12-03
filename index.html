@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Neon Yön Oyunu</title>
+<style>
+  body {
+    background: #090612;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  .box {
+    background: #140d26;
+    border: 2px solid #8a2be2;
+    box-shadow: 0 0 25px #6a0dad;
+    border-radius: 16px;
+    padding: 30px;
+    width: 600px;
+    text-align: center;
+  }
+  h1 { color: #d896ff; margin-top: 0; }
+  .btns { margin: 20px 0; }
+  button {
+    background: #1f143b;
+    color: #d896ff;
+    border: 2px solid #8a2be2;
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 0 5px;
+  }
+  button.secili, button:hover {
+    background: #8a2be2;
+    color: #fff;
+  }
+  .bilgi {
+    display: flex;
+    justify-content: space-around;
+    background: #0d081a;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+  .oklar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    min-height: 70px;
+    background: #0a0614;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+  .ok {
+    width: 50px;
+    height: 50px;
+    background: #221640;
+    border: 2px solid #8a2be2;
+    border-radius: 8px;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ok.aktif { border-color: #fff; background: #5a189a; transform: scale(1.1); }
+  .ok.tamam { border-color: #00ff00; color: #00ff00; background: #102a10; }
+  .ok.hata { border-color: #ff0044; background: #4a0a1a; }
+  #baslaBtn {
+    background: #9d4edd;
+    color: #fff;
+    font-size: 18px;
+    padding: 12px 30px;
+  }
+  #mesaj { margin-top: 15px; font-size: 18px; color: #e0aaff; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h1>NEON YÖN OYUNU</h1>
+  <div class="btns">
+    <button id="b-kolay" class="secili" onclick="modSec('kolay')">Kolay</button>
+    <button id="b-orta" onclick="modSec('orta')">Orta</button>
+    <button id="b-zor" onclick="modSec('zor')">Zor</button>
+  </div>
+
+  <div class="bilgi">
+    <div>Bölüm: <b id="bolum">1</b></div>
+    <div>Skor: <b id="skor">0</b></div>
+    <div>Süre: <b id="sure">0</b> sn</div>
+  </div>
+
+  <div class="oklar" id="okAlani">Başlamak için aşağıya tıkla</div>
+
+  <button id="baslaBtn" onclick="oyunuBaslat()">OYUNU BAŞLAT</button>
+  <div id="mesaj"></div>
+</div>
+
+<script>
+  var mod = "kolay";
+  var bolum = 1;
+  var skor = 0;
+  var dizi = [];
+  var sira = 0;
+  var kalanSure = 0;
+  var sayac = null;
+  var oynaniyor = false;
+
+  var tuslar = [
+    { kod: "ArrowUp", simge: "↑" },
+    { kod: "ArrowDown", simge: "↓" },
+    { kod: "ArrowLeft", simge: "←" },
+    { kod: "ArrowRight", simge: "→" }
+  ];
+
+  function modSec(yeniMod) {
+    mod = yeniMod;
+    document.getElementById("b-kolay").className = (mod === "kolay") ? "secili" : "";
+    document.getElementById("b-orta").className = (mod === "orta") ? "secili" : "";
+    document.getElementById("b-zor").className = (mod === "zor") ? "secili" : "";
+  }
+
+  function oyunuBaslat() {
+    bolum = 1;
+    skor = 0;
+    oynaniyor = true;
+    document.getElementById("baslaBtn").style.display = "none";
+    document.getElementById("mesaj").innerText = "";
+    yeniBolum();
+  }
+
+  function yeniBolum() {
+    sira = 0;
+    dizi = [];
+    var baslangic = (mod === "kolay") ? 4 : (mod === "orta") ? 5 : 6;
+    var adet = baslangic + (bolum - 1);
+
+    for (var i = 0; i < adet; i++) {
+      var r = Math.floor(Math.random() * 4);
+      dizi.push(tuslar[r]);
+    }
+
+    var bazSure = (mod === "kolay") ? 10 : (mod === "orta") ? 8 : 6;
+    kalanSure = bazSure + Math.floor(adet / 2);
+
+    ekraniCiz();
+    guncelle();
+
+    clearInterval(sayac);
+    sayac = setInterval(function() {
+      kalanSure--;
+      document.getElementById("sure").innerText = kalanSure;
+      if (kalanSure <= 0) {
+        oyunBitti("Süre Bitti!");
+      }
+    }, 1000);
+  }
+
+  function ekraniCiz() {
+    var alan = document.getElementById("okAlani");
+    alan.innerHTML = "";
+    for (var i = 0; i < dizi.length; i++) {
+      var kutu = document.createElement("div");
+      kutu.className = (i === 0) ? "ok aktif" : "ok";
+      kutu.id = "kutu-" + i;
+      kutu.innerText = dizi[i].simge;
+      alan.appendChild(kutu);
+    }
+  }
+
+  function guncelle() {
+    document.getElementById("bolum").innerText = bolum;
+    document.getElementById("skor").innerText = skor;
+    document.getElementById("sure").innerText = kalanSure;
+  }
+
+  document.onkeydown = function(e) {
+    if (!oynaniyor) return;
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown" && e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+
+    var kutu = document.getElementById("kutu-" + sira);
+    if (e.key === dizi[sira].kod) {
+      kutu.className = "ok tamam";
+      sira++;
+      skor += 10;
+      guncelle();
+
+      if (sira === dizi.length) {
+        clearInterval(sayac);
+        bolum++;
+        document.getElementById("mesaj").innerText = "Bölüm Geçildi!";
+        setTimeout(function() {
+          document.getElementById("mesaj").innerText = "";
+          yeniBolum();
+        }, 500);
+      } else {
+        document.getElementById("kutu-" + sira).className = "ok aktif";
+      }
+    } else {
+      kutu.className = "ok hata";
+      oyunBitti("Yanlış Tuşa Bastın!");
+    }
+  };
+
+  function oyunBitti(sebep) {
+    oynaniyor = false;
+    clearInterval(sayac);
+    document.getElementById("mesaj").innerText = sebep + " | Ulaşılan Bölüm: " + bolum + " | Skor: " + skor;
+    var btn = document.getElementById("baslaBtn");
+    btn.innerText = "TEKRAR OYNA";
+    btn.style.display = "inline-block";
+  }
+</script>
+
+</body>
+</html>
